@@ -15,8 +15,8 @@ case "$plain_normal" in
 esac
 
 case "$plain_normal" in
-  *" │ api 50% │ "*) ;;
-  *) printf 'FAIL: expected normal sample to contain visible api separators\n' >&2; exit 1 ;;
+  *"10s api 50%"*) ;;
+  *) printf 'FAIL: expected normal sample to contain api wait ratio\n' >&2; exit 1 ;;
 esac
 
 case "$plain_high" in
@@ -25,8 +25,18 @@ case "$plain_high" in
 esac
 
 case "$plain_high" in
-  *"ctx! 91% 950k/1M"*) ;;
-  *) printf 'FAIL: expected high-context sample to show ctx! warning\n' >&2; exit 1 ;;
+  *"91% 950k/1M"*) ;;
+  *) printf 'FAIL: expected high-context sample to show 91%% 950k/1M\n' >&2; exit 1 ;;
+esac
+
+# 80%+ context renders the percentage bold
+"$statusline" < "${script_dir}/samples/high-context.json" | perl -0777 -ne 'exit(/\e\[1m(\e\[[0-9;]*m)*91%/ ? 0 : 1)' || {
+  printf 'FAIL: expected high-context percentage to be bold\n' >&2; exit 1; }
+
+plain_cold=$(printf '{"prompt_cache":{"warm":false,"expires_at":1}}' | "$statusline" | perl -pe 's/\e\[[0-9;]*m//g')
+case "$plain_cold" in
+  *"cache cold"*) ;;
+  *) printf 'FAIL: expected expired prompt cache to show cache cold\n' >&2; exit 1 ;;
 esac
 
 printf 'OK\n'

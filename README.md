@@ -1,24 +1,27 @@
 # Claude Statusline
 
-A compact Powerline-style status line for Claude Code.
-
-It shows the model, reasoning effort, current directory, Git branch, dirty file count, context usage, token count, cost, elapsed time, API wait ratio, and local time.
+A two-row status line for Claude Code, styled as pastel pills for light terminals.
 
 ## Preview
 
 ```text
- ● Sonnet 4.5[1M] 💭 medium  power  main +2  ctx 42% 1.5k/1M  $1.23  10s │ api 50% │ 00:41 
+( Opus 5.5 ▸ max ▸ .claude ▸  main +3 )
+( ctx ━━━━━━━━━━ 42% 420k/1M ▸ cache 16:41 ▸ ≈$1.30 ▸ 18m10s api 54% ▸ 16:38 v2.1.312 )
 ```
 
-High context usage switches the context label to `ctx!` and changes the segment color.
+- Row 1: model, reasoning effort, current directory, Git branch. The branch pill turns orange when there are uncommitted changes.
+- Row 2: context bar, prompt cache expiry, estimated cost, elapsed time with API wait ratio, local time and Claude Code version.
+- The context pill is green below 60%, orange from 60% to 80%, and red at 80% and above with a bold percentage.
+- The cache time turns orange in the last minute and the pill shows `cache cold` once it has expired.
+- Cost is an estimate at Anthropic list price (`≈`), not what a third-party gateway bills.
 
 ## Requirements
 
 - Claude Code with `statusLine` command support
-- Bash
-- Python 3
+- Bash 3.2+ and jq
 - Git, for branch and dirty-state display
-- A terminal font that supports Powerline glyphs, such as a Nerd Font
+- A truecolor terminal. The rounded caps and arrows are Powerline glyphs (U+E0B0, U+E0B4, U+E0B6, U+E0A0); terminals such as Ghostty draw them natively, others need a Nerd Font
+- macOS `date -r` for the cache expiry time
 
 ## Install
 
@@ -53,18 +56,6 @@ You can preview a sample manually:
 ```bash
 ./statusline.sh < samples/normal.json
 ```
-
-## What It Displays
-
-- Model name and reasoning effort
-- Current directory basename
-- Git branch or detached commit hash
-- Dirty file count for tracked and untracked changes
-- Context usage percentage and token count
-- Total cost
-- Total elapsed time
-- API wait ratio
-- Local clock time
 
 ## License
 
